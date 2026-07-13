@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Reset & Core Base Styles */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      background-image: url('https://lh3.googleusercontent.com/u/0/d/1QPbfYJ636HYmOAbkXcWdisdbKn33A7S6');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #334155; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      line-height: 1.5;
+    }
+
+    /* Layout Containers */
+    .container {
+      width: 100%;
+      max-width: 35rem;
+      margin: 0 auto;
+      padding: 2.5rem 1rem;
+      flex-grow: 1;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 3rem;
+    }
+
+    /* Typography */
+    .text-center { text-align: center; }
+    .mb-8 { margin-bottom: 2rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mt-8 { margin-top: 2rem; }
+    h1 { color: #1e293b; font-size: 1.5rem; font-weight: 700; tracking-tight: -0.025em; }
+    p { font-size: 0.875rem; color: #64748b; margin-top: 0.5rem; }
+
+    /* Drag and Drop Zone Area */
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease-in-out;
+    }
+    .drop-zone:hover, .drop-zone.active { border-color: #3b82f6; background-color: #f0fdf4; }
+    .drop-zone-svg { max-width: auto; height: 3rem; width: 3rem; color: #94a3b8; margin: 0 auto 0.5rem auto; display: block; }
+    .text-blue { color: #2563eb; font-weight: 500; }
+    .text-xs { font-size: 0.75rem; color: #94a3b8; }
+    .file-name { font-size: 0.875rem; font-weight: 600; color: #2563eb; }
+
+    /* Action Buttons */
+    .btn {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      transition: background-color 0.15s ease-in-out;
+    }
+    .btn:hover { background-color: #1d4ed8; }
+    .btn:disabled { background: #94a3b8 !important; opacity: 0.5; cursor: not-allowed; }
+
+    /* Grid Options For Export Panel */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .btn-pc { background-color: #1e293b; }
+    .btn-pc:hover { background-color: #0f172a; }
+    .btn-drive { background-color: #16a34a; }
+    .btn-drive:hover { background-color: #15803d; }
+    .border-top { border-top: 1px solid #f1f5f9; padding-top: 1.5rem; }
+    .link-box { padding: 0.75rem; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.5rem; text-align: center; }
+    .drive-link { font-size: 0.875rem; color: #166534; font-weight: 500; text-decoration: underline; }
+
+    /* Loading Spinner Engine */
+    .loader-spin {
+      display: inline-block;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #3b82f6;
+      border-radius: 50%;
+      width: 2.5rem;
+      height: 2.5rem;
+      animation: spin 1s linear infinite;
+      margin-bottom: 0.5rem;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Modals System Overlays */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-card { background-color: #ffffff; border-radius: 0.75rem; max-width: 24rem; width: 100%; margin: 0 1rem; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); text-align: center; }
+    .modal-error-card { max-width: 28rem; text-align: left; }
+    .modal-icon-circle { margin: 0 auto 1rem auto; display: flex; align-items: center; justify-content: center; height: 3rem; width: 3rem; border-radius: 50%; }
+    .bg-green-circle { background-color: #dcfce7; color: #16a34a; }
+    .bg-red-circle { background-color: #fee2e2; color: #dc2626; }
+    .modal-title { font-size: 1.125rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem; }
+    .modal-body { font-size: 0.875rem; color: #64748b; margin-bottom: 1.5rem; }
+    .btn-modal-close { background-color: #f1f5f9; color: #334155; }
+    .btn-modal-close:hover { background-color: #e2e8f0; }
+
+    /* Utilities Helper */
+    .hidden { display: none !important; }
+    .flex-gap { display: flex; gap: 1rem; align-items: start; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+      <div class="text-center mb-8">
+        <h1>SpecKit Test Generator</h1>
+        <p>Convert PDF Specs to Structured CSV Test Cases</p>
+      </div>
+
+      <div class="mb-6">
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="fileInput" accept=".pdf" class="hidden">
+          <div id="dropZonePrompt">
+            <svg class="drop-zone-svg" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+              <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p style="color:#475569; font-weight:500;">Click to select or drag and drop your <span class="text-blue">SpecKit PDF</span></p>
+            <p class="text-xs">PDF Files Only</p>
+          </div>
+          <p id="fileSelectedName" class="file-name hidden"></p>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="btn" disabled>
+        Generate Test Cases
+      </button>
+
+      <div id="loader" class="mt-6 text-center hidden">
+        <div class="loader-spin"></div>
+        <p style="color:#475569;">Claude 4.5 Sonnet is analyzing and processing data framework structures... Please wait.</p>
+      </div>
+
+      <div id="actionPanel" class="mt-8 border-top hidden">
+        <h3 style="font-size:0.875rem; font-weight:500; color:#475569; margin-bottom:1rem;">Export / Provision Options:</h3>
+        <div class="grid-2">
+          <button id="downloadPcBtn" class="btn btn-pc">
+            Download CSV to PC
+          </button>
+          <button id="saveDriveBtn" class="btn btn-drive">
+            Save to Google Drive
+          </button>
+        </div>
+        <div id="driveLinkContainer" class="mt-6 hidden link-box">
+          <a id="driveUrl" href="#" target="_blank" class="drive-link">Open Generated Spreadsheet on Google Drive ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="successModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-icon-circle bg-green-circle">
+        <svg style="height:1.5rem; width:1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <div class="modal-title">Generation Complete</div>
+      <div class="modal-body">The SpecKit file was successfully processed into standard structural CSV rows.</div>
+      <button id="closeSuccessBtn" class="btn">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <div id="errorModal" class="modal-overlay hidden">
+    <div class="modal-card modal-error-card">
+      <div class="flex-gap">
+        <div class="modal-icon-circle bg-red-circle" style="margin:0; flex-shrink:0;">
+          <svg style="height:1.5rem; width:1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div style="flex-grow: 1;">
+          <div class="modal-title" id="errorTitle">System Notification</div>
+          <div class="modal-body" id="errorMessage" style="margin-bottom:0; font-family: monospace; background-color: #f8fafc; padding: 8px; border-radius: 4px; word-break: break-all; margin-top: 8px;"></div>
+        </div>
+      </div>
+      <div class="mt-6">
+        <button id="closeErrorBtn" class="btn btn-modal-close">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let globalCsvData = '';
+    let selectedFileReference = null;
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileSelectedName = document.getElementById('fileSelectedName');
+    const dropZonePrompt = document.getElementById('dropZonePrompt');
+    const generateBtn = document.getElementById('generateBtn');
+    const loader = document.getElementById('loader');
+    const actionPanel = document.getElementById('actionPanel');
+    const driveLinkContainer = document.getElementById('driveLinkContainer');
+
+    // Drag and Drop Zone Interaction Triggers
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('active'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('active');
+      if (e.dataTransfer.files.length > 0) handleFileSelection(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFileSelection(e.target.files[0]);
+    });
+
+    function handleFileSelection(file) {
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        showError("Invalid File Extension", "File upload is not in PDF format. Please attach a clean, functional SpecKit standard document.");
+        clearFileSelection();
+        return;
+      }
+      selectedFileReference = file;
+      fileSelectedName.textContent = "📄 Ready: " + file.name;
+      fileSelectedName.classList.remove('hidden');
+      dropZonePrompt.classList.add('hidden');
+      generateBtn.disabled = false;
+      actionPanel.classList.add('hidden');
+      driveLinkContainer.classList.add('hidden');
+    }
+
+    function clearFileSelection() {
+      selectedFileReference = null;
+      fileInput.value = '';
+      fileSelectedName.classList.add('hidden');
+      dropZonePrompt.classList.remove('hidden');
+      generateBtn.disabled = true;
+    }
+
+    function verifyConnection() {
+      return navigator.onLine;
+    }
+
+    function showError(title, msg) {
+      document.getElementById('errorTitle').textContent = title;
+      document.getElementById('errorMessage').textContent = msg;
+      document.getElementById('errorModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeErrorBtn').addEventListener('click', () => {
+      document.getElementById('errorModal').classList.add('hidden');
+    });
+
+    document.getElementById('closeSuccessBtn').addEventListener('click', () => {
+      document.getElementById('successModal').classList.add('hidden');
+      actionPanel.classList.remove('hidden');
+    });
+
+    // Core Generation Processing Engine Pipeline
+    generateBtn.addEventListener('click', () => {
+      if (!verifyConnection()) {
+        showError("Network Connection Offline", "No internet or unstable connection detected. Verify configurations and try again.");
+        return;
+      }
+      if (!selectedFileReference) return;
+
+      generateBtn.disabled = true;
+      loader.classList.remove('hidden');
+      actionPanel.classList.add('hidden');
+      driveLinkContainer.classList.add('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Strip data prefix scheme to hand off clean, unpolluted raw base64 arrays to processPdf()
+        const base64Payload = e.target.result.split(',')[1];
+
+        google.script.run
+          .withSuccessHandler(function(csvOutput) {
+            loader.classList.add('hidden');
+            generateBtn.disabled = false;
+            
+            // Standard validation pass checking length & valid document parsing bounds
+            if (!csvOutput || csvOutput.length < 30) {
+              showError("Extraction Analysis Interrupted", "It was not successfully generated and analyzed into CSV. Please review the payload text densities inside the source file.");
+              return;
+            }
+
+            globalCsvData = csvOutput;
+            document.getElementById('successModal').classList.remove('hidden');
+          })
+          .withFailureHandler(function(err) {
+            loader.classList.add('hidden');
+            generateBtn.disabled = false;
+            showError("Processing Failure", "Execution failed while calling model API.\nDetails: " + err.message);
+          })
+          .processPdf(base64Payload, selectedFileReference.name);
+      };
+      
+      reader.onerror = function() {
+        loader.classList.add('hidden');
+        generateBtn.disabled = false;
+        showError("Local File Reading Failure", "Failed reading the file stream internally via browser rendering arrays.");
+      };
+
+      reader.readAsDataURL(selectedFileReference);
+    });
+
+    // Download to Local Desktop Drive Array
+    document.getElementById('downloadPcBtn').addEventListener('click', () => {
+      if (!globalCsvData) return;
+      // Prepend BOM to ensure Excel opens file with accurate UTF-8 column mapping
+      const targetBlob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), globalCsvData], { type: 'text/csv;charset=utf-8;' });
+      const internalLink = document.createElement("a");
+      const baseOutName = selectedFileReference ? selectedFileReference.name.replace(/\.[^/.]+$/, "") : "QA_Test_Cases";
+      
+      internalLink.href = URL.createObjectURL(targetBlob);
+      internalLink.setAttribute("download", baseOutName + "_TestCases.csv");
+      document.body.appendChild(internalLink);
+      internalLink.click();
+      document.body.removeChild(internalLink);
+    });
+
+    // Save & Convert to Workspace Spreadsheet Context
+    document.getElementById('saveDriveBtn').addEventListener('click', () => {
+      if (!verifyConnection()) {
+        showError("Network Connection Offline", "No active internet connection detected. Verify local interface routes.");
+        return;
+      }
+      const driveBtn = document.getElementById('saveDriveBtn');
+      driveBtn.disabled = true;
+      driveBtn.textContent = "Saving to Sheets...";
+
+      google.script.run
+        .withSuccessHandler(function(spreadsheetUrl) {
+          driveBtn.disabled = false;
+          driveBtn.textContent = "Save to Google Drive";
+          document.getElementById('driveUrl').href = spreadsheetUrl;
+          driveLinkContainer.classList.remove('hidden');
+        })
+        .withFailureHandler(function(err) {
+          driveBtn.disabled = false;
+          driveBtn.textContent = "Save to Google Drive";
+          showError("Drive Synchronization Exception", err.message);
+        })
+        .saveToDrive(globalCsvData, selectedFileReference.name);
+    });
+  </script>
+</body>
+</html>
